@@ -1,6 +1,7 @@
 'use client'
 import { useState } from "react";
 import { authClient } from "../lib/auth-client"
+import { LoginForm } from "../components/auth-form"
 
 export default function Home() {
   const { data: session, isPending: isLoading } = authClient.useSession();
@@ -55,8 +56,9 @@ export default function Home() {
           </button>
         </div>
       </div>
+      {activeForm === 'login' ? <LoginForm/> : <></> }
     </div>
-  )
-};
+  );
+}
 
-// stop at 50:07
+// stop at 54:25
