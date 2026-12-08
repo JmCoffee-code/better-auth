@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DatabaseModule } from './database/database_module.js';
 import { AuthModule, AuthGuard } from '@thallesp/nestjs-better-auth';
 import { betterAuth } from 'better-auth';
@@ -15,15 +15,24 @@ import { APP_GUARD } from '@nestjs/core';
     ConfigModule.forRoot(),
     DatabaseModule, 
     AuthModule.forRootAsync({ 
-      imports: [DatabaseModule],
-      useFactory: (database) => ({
+      imports: [DatabaseModule, ConfigModule],
+      useFactory: (
+        database: NodePgDatabase,
+        configService: ConfigService,
+      ) => ({
         auth: betterAuth({
-          database: drizzleAdapter(database as NodePgDatabase, {
+          database: drizzleAdapter(database, {
             provider: 'pg',
           }),
+          emailAndPassword: {
+            enabled: true,
+          },
+          trustedOrigins: [
+            configService.getOrThrow('UI_URL'),
+          ],
         }),
       }),
-      inject: [DATABASE_CONNECTION],
+      inject: [DATABASE_CONNECTION, ConfigService],
     }),
   ],
   controllers: [],
